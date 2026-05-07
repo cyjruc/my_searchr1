@@ -11,7 +11,7 @@ parser.add_argument("--save_path", type=str, required=True, help="Local director
 
 
 args = parser.parse_args()
-# 下PeterJinGo/wiki-18-e5-index和PeterJinGo/wiki-18-corpus
+# 下wiki-18-e5-index
 repo_id = "PeterJinGo/wiki-18-e5-index" 
 for file in ["part_aa", "part_ab"]:
     hf_hub_download(
@@ -21,6 +21,7 @@ for file in ["part_aa", "part_ab"]:
         local_dir=args.save_path,
     )
 
+# 下wiki-18-corpus
 repo_id = "PeterJinGo/wiki-18-corpus"
 hf_hub_download(
         repo_id=repo_id,

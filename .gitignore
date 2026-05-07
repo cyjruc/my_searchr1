@@ -120,3 +120,29 @@ tests/e2e/toy_examples/deepspeed/synchronous/output.txt
 log/
 
 **logs
+
+# 环境和密钥
+.env
+*.env
+.env.*
+
+# 模型文件（大文件，不应推到 GitHub）
+*.bin
+*.safetensors
+*.h5
+
+# 日志
+*.log
+nohup.out
+
+# Python
+*.pyc
+build/
+dist/
+
+# 搜索索引（即使 data/ 已忽略，再加一层保险）
+*.index
+*.faiss
+
+# Jupyter
+.ipynb_checkpoints/
