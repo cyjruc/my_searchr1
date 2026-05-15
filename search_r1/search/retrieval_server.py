@@ -1,3 +1,10 @@
+import os
+os.environ['HF_ENDPOINT'] = 'https://hf-mirror.com'  # 添加国内镜像方便下载
+# 第 40 行用了：
+# model = AutoModel.from_pretrained("intfloat/e5-base-v2", ...)
+# HuggingFace 的 from_pretrained 会自动从 Hub 下载模型到本地缓存（~/.cache/huggingface/
+
+
 import json
 import os
 import warnings
