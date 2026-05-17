@@ -16,40 +16,38 @@ import requests
 # 整体是一个"思考-搜索-再思考"的多轮推理循环
 # ==============================
 
+# 指定输入样例
 question = "Mike Barnett negotiated many contracts including which player that went on to become general manager of CSKA Moscow of the Kontinental Hockey League?"
 
-# Model ID and device setup
-model_id = "PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-7b-em-ppo"
+# 模型id和设备初始化 
+# 用的qwen2.5-3b
+model_id = "PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-3b-it-em-ppo-v0.3"
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-# ---- 风险：如果机器上没有 GPU，会自动回退到 CPU，7B 模型在 CPU 上推理极慢，几乎不可用 ----
-# 建议：显式检查并警告用户，或直接报错退出
 
 question = question.strip()
 if question[-1] != '?':
     question += '?'
-curr_eos = [151645, 151643] # for Qwen2.5 series models — Qwen2.5 的特殊终止 token ID
+curr_eos = [151645, 151643] # - Qwen2.5 的特殊终止 token ID
 curr_search_template = '\n\n{output_text}<information>{search_results}</information>\n\n' # 搜索结果注入模板，将搜索结果包裹在 <information> 标签中
 
-# Prepare the message — 系统提示词，指示模型先推理，必要时调用搜索，最后输出答案
+# — 系统提示词，指示模型先推理，必要时调用搜索，最后输出答案
 prompt = f"""Answer the given question. \
 You must conduct reasoning inside <think> and </think> first every time you get new information. \
 After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. \
 You can search as many times as your want. \
 If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: {question}\n"""
 
-# Initialize the tokenizer and model
-# ---- 风险：从 HuggingFace 下载模型，需要稳定的网络连接；国内可能需要设置 HF 镜像 ----
-# ---- 风险：模型文件较大（约14GB），磁盘空间不足会失败；无 try/except，异常直接崩溃 ----
+
+# ---- 加载模型 -----\
 tokenizer = transformers.AutoTokenizer.from_pretrained(model_id)
 model = transformers.AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=torch.bfloat16, device_map="auto")
 
-# Define the custom stopping criterion
+
 # ---- 自定义停止条件：当生成的 token 序列匹配 </search> 时暂停生成 ----
 # 这样模型可以在生成搜索标签后立即被截断，无需等待完整的 max_new_tokens
 class StopOnSequence(transformers.StoppingCriteria):
     def __init__(self, target_sequences, tokenizer):
-        # Encode the string so we have the exact token-IDs pattern
         # 将目标字符串编码为 token ID 列表，用于逐 token 精确匹配
         self.target_ids = [tokenizer.encode(target_sequence, add_special_tokens=False) for target_sequence in target_sequences]
         self.target_lengths = [len(target_id) for target_id in self.target_ids]
@@ -62,7 +60,6 @@ class StopOnSequence(transformers.StoppingCriteria):
         if input_ids.shape[1] < min(self.target_lengths):
             return False
 
-        # Compare the tail of input_ids with our target_ids
         # 检查生成序列的末尾是否匹配任意一个目标序列
         for i, target in enumerate(targets):
             if torch.equal(input_ids[0, -self.target_lengths[i]:], target):
@@ -81,12 +78,16 @@ def get_query(text):
         return None
 
 def search(query: str):
+
+    '''
     # ---- 风险点：调用本地搜索引擎 API ----
     # ---- 风险 1：服务地址硬编码为 http://127.0.0.1:8000/retrieve，如果搜索引擎未启动或端口不对，直接 ConnectionError 崩溃 ----
     # ---- 风险 2：没有设置 timeout 参数，如果搜索引擎挂起，requests.post 会无限期阻塞 ----
     # ---- 风险 3：没有 try/except 异常处理，网络错误会导致整个推理流程中断 ----
     # ---- 风险 4：假设返回的 JSON 有 ['result'][0] 结构，格式不符则 KeyError/IndexError 崩溃 ----
     # 建议：添加 timeout=30, try/except, 重试逻辑
+    '''
+
     payload = {
             "queries": [query],
             "topk": 3,

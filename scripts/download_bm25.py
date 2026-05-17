@@ -12,7 +12,7 @@ parser.add_argument("--save_path", type=str, required=True, help="Local director
 
 args = parser.parse_args()
 # 下wiki-18-corpus
-repo_id = "PeterJinGo/wiki-18-corpus"
+repo_id = "PeterJinGo/wiki-18-corpus" # 这里写死了，命令行传来的不管用
 hf_hub_download(
         repo_id=repo_id,
         filename="wiki-18.jsonl.gz",
