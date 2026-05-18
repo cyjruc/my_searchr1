@@ -22,7 +22,7 @@ from typing import List, Union, Dict, Any
 
 
 class Tracking(object):
-    supported_backend = ['wandb', 'mlflow', 'console']
+    supported_backend = ['wandb', 'mlflow', 'console', 'swanlab']
 
     def __init__(self, project_name, experiment_name, default_backend: Union[str, List[str]] = 'console', config=None):
         if isinstance(default_backend, str):
@@ -51,6 +51,15 @@ class Tracking(object):
             mlflow.log_params(_compute_mlflow_params_from_objects(config))
             self.logger['mlflow'] = _MlflowLoggingAdapter()
 
+        if 'swanlab' in default_backend:
+            import swanlab
+            import os
+            SWANLAB_API_KEY = os.environ.get("SWANLAB_API_KEY", None)
+            if SWANLAB_API_KEY:
+                swanlab.login(api_key=SWANLAB_API_KEY)
+            swanlab.init(project=project_name, experiment_name=experiment_name, config=config)
+            self.logger['swanlab'] = _SwanlabLoggingAdapter()
+
         if 'console' in default_backend:
             from verl.utils.logger.aggregate_logger import LocalLogger
             self.console_logger = LocalLogger(print_to_console=True)
@@ -67,6 +76,13 @@ class _MlflowLoggingAdapter:
     def log(self, data, step):
         import mlflow
         mlflow.log_metrics(metrics=data, step=step)
+
+
+class _SwanlabLoggingAdapter:
+
+    def log(self, data, step):
+        import swanlab
+        swanlab.log(data=data, step=step)
 
 
 def _compute_mlflow_params_from_objects(params) -> Dict[str, Any]:

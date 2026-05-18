@@ -1,3 +1,9 @@
+# 包含“推理/交互过程”，适合 Agent rollout task
+# eval 本身就是一次 inference rollout
+
+# 而y_searchr1/verl/trainer/main_eval.py是verl自带的工具，适合静态离线 evaluator，只是最终答案打分
+
+
 data_name=nq_hotpotqa_train
 
 export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
