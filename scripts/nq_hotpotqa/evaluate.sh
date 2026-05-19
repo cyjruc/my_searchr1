@@ -9,7 +9,7 @@ data_name=nq_hotpotqa_train
 export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
 export DATA_DIR=data/${data_name} # first download the data from https://huggingface.co/datasets/PeterJinGo/nq_hotpotqa_train
 
-export BASE_MODEL=""
+export BASE_MODEL="autodl-tmp/hf_cache/transformers/models--PeterJinGo--SearchR1-nq_hotpotqa_train-qwen2.5-3b-it-em-ppo-v0.3""
 
 # set -x
 export VLLM_ATTENTION_BACKEND=XFORMERS # vllm + qwen2-7b with flash_attn has some issues

@@ -1,3 +1,5 @@
+# 合并nq+hotpot
+
 WORK_DIR=your/work/dir
 LOCAL_DIR=$WORK_DIR/data/nq_hotpotqa_train
 
